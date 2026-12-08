@@ -103,11 +103,29 @@ body {
   100% { background-position: 20% 24%, 82% 20%; }
 }
 
-a { color: inherit; text-decoration: none; }
-button, input, select { font: inherit; color: inherit; }
+a { color: inherit; text-decoration: none; -webkit-tap-highlight-color: transparent; }
+button, input, select { font: inherit; color: inherit; -webkit-tap-highlight-color: transparent; }
+button, a, .pay-option { touch-action: manipulation; }
 img { max-width: 100%; display: block; }
 :focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); border: 0; }
+
+/* แถบโหลดสีแดงบางๆ ด้านบนสุดตอนเปลี่ยนหน้า */
+.route-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 2.5px;
+  width: 0%;
+  z-index: 120;
+  pointer-events: none;
+  background: linear-gradient(90deg, var(--red), var(--purple-soft));
+  box-shadow: 0 0 10px rgba(239, 30, 37, 0.7);
+  opacity: 0;
+  transition: width 240ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease;
+}
+.route-progress.is-running { opacity: 1; width: 78%; }
+.route-progress.is-done { opacity: 0; width: 100%; }
 
 .shell-container {
   width: 100%;
@@ -161,11 +179,11 @@ img { max-width: 100%; display: block; }
   place-items: center;
   cursor: pointer;
   flex-shrink: 0;
-  transition: color 160ms ease, background-color 160ms ease, transform 120ms ease;
+  transition: color 160ms ease, background-color 160ms ease, transform 130ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .nav-icon-btn:hover { color: var(--text); background: var(--card-soft); }
-.nav-icon-btn:active { transform: scale(0.94); }
+.nav-icon-btn:active { transform: scale(0.9); }
 
 .desktop-nav {
   display: none;
@@ -176,17 +194,20 @@ img { max-width: 100%; display: block; }
 @media (min-width: 820px) { .desktop-nav { display: flex; } }
 
 .nav-link {
+  position: relative;
+  overflow: hidden;
   padding: 6px 12px;
   border-radius: 10px;
   font-size: 0.9rem;
   font-weight: 600;
   color: var(--text-muted);
-  transition: color 150ms, background-color 150ms;
+  transition: color 150ms, background-color 150ms, transform 130ms;
 }
 .nav-link:hover, .nav-link.is-active {
   color: var(--red);
-  background: color-mix(in srgb, var(--red) 10%, transparent);
+  background: color-mix(in srgb, var(--red) 12%, transparent);
 }
+.nav-link:active { transform: scale(0.95); }
 
 /* อวาตาร์วงกลมสีแดงเข้มเหมือนภาพ 7 */
 .avatar-btn {
@@ -228,6 +249,8 @@ img { max-width: 100%; display: block; }
 }
 
 .pop-row {
+  position: relative;
+  overflow: hidden;
   width: 100%;
   border: 0;
   background: transparent;
@@ -301,25 +324,45 @@ img { max-width: 100%; display: block; }
 }
 .mini-chip.is-active { border-color: var(--red); color: var(--red); }
 
-/* เนื้อหาหลัก */
+/* เนื้อหาหลัก + แอนิเมชันเปลี่ยนหน้าลื่นๆ */
 .page-main {
   padding: 14px 0 88px;
-  animation: fadeUp 240ms ease both;
+  will-change: opacity, transform;
+  transition: opacity 140ms ease, transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
 }
-@keyframes fadeUp {
-  from { opacity: 0; transform: translateY(6px); }
+.page-main.is-leaving {
+  opacity: 0;
+  transform: translateY(6px);
+}
+.page-main.is-entering {
+  animation: pageSlideIn 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes pageSlideIn {
+  from { opacity: 0; transform: translateY(14px); }
   to { opacity: 1; transform: translateY(0); }
+}
+
+/* แอนิเมชันการ์ดไล่โผล่แบบ Stagger นุ่มๆ */
+.stagger-in {
+  animation: cardPopIn 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(var(--stagger, 0) * 45ms);
+}
+@keyframes cardPopIn {
+  from { opacity: 0; transform: translateY(14px) scale(0.975); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
 }
 
 /* 1) แบนเนอร์ต้อนรับหน้า /home ตรงภาพ 1 & 3 */
 .hero-banner-link {
+  position: relative;
   display: block;
   border-radius: 16px;
   overflow: hidden;
   border: 1px solid var(--border-soft);
-  transition: transform 180ms ease;
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 200ms ease, border-color 180ms ease;
 }
-.hero-banner-link:hover { transform: translateY(-2px); }
+.hero-banner-link:hover { transform: translateY(-2px); border-color: rgba(239, 30, 37, 0.55); box-shadow: 0 10px 28px rgba(239, 30, 37, 0.18); }
+.hero-banner-link:active { transform: scale(0.985); }
 .hero-banner-img { width: 100%; aspect-ratio: 960 / 280; object-fit: cover; }
 
 /* 2) การ์ดสถิติ 4 ช่อง (2x2 มือถือ / 4x1 คอม) ตรงภาพ 1 & 3 */
@@ -342,7 +385,9 @@ img { max-width: 100%; display: block; }
   min-height: 92px;
   overflow: hidden;
   min-width: 0;
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), border-color 180ms ease;
 }
+.stat-card:hover { transform: translateY(-2px); border-color: rgba(239, 30, 37, 0.65); }
 
 .stat-wm {
   position: absolute;
@@ -353,7 +398,9 @@ img { max-width: 100%; display: block; }
   color: var(--watermark);
   pointer-events: none;
   z-index: 0;
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
 }
+.stat-card:hover .stat-wm { transform: scale(1.07) rotate(-3deg); }
 
 .stat-label {
   position: relative;
@@ -539,6 +586,8 @@ img { max-width: 100%; display: block; }
 }
 
 .circle-btn {
+  position: relative;
+  overflow: hidden;
   width: 44px;
   height: 44px;
   border-radius: 999px;
@@ -549,9 +598,10 @@ img { max-width: 100%; display: block; }
   place-items: center;
   cursor: pointer;
   flex-shrink: 0;
-  transition: border-color 160ms, background-color 160ms;
+  transition: border-color 160ms, background-color 160ms, transform 130ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 .circle-btn:hover { border-color: var(--red); background: var(--card-soft); }
+.circle-btn:active { transform: scale(0.92); }
 
 .filter-collapse {
   margin-bottom: 16px;
@@ -586,20 +636,25 @@ img { max-width: 100%; display: block; }
 }
 
 .cat-card {
+  position: relative;
+  overflow: hidden;
   display: block;
   border-radius: 16px;
   border: 1px solid var(--border);
   background: var(--card);
   padding: 10px 10px 12px;
-  transition: transform 160ms ease, border-color 160ms ease;
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), border-color 180ms ease, box-shadow 200ms ease;
 }
-.cat-card:hover { transform: translateY(-2px); border-color: var(--red); }
+.cat-card:hover { transform: translateY(-3px); border-color: var(--red); box-shadow: 0 12px 28px rgba(239, 30, 37, 0.16); }
+.cat-card:active { transform: scale(0.98); }
 .cat-banner-img {
   width: 100%;
   aspect-ratio: 960 / 320;
   object-fit: cover;
   border-radius: 12px;
+  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
 }
+.cat-card:hover .cat-banner-img { transform: scale(1.025); }
 .cat-meta {
   margin-top: 10px;
   padding: 0 4px;
@@ -638,6 +693,7 @@ img { max-width: 100%; display: block; }
 }
 
 .product-card {
+  position: relative;
   border-radius: 16px;
   border: 1px solid var(--border);
   background: var(--card);
@@ -645,9 +701,9 @@ img { max-width: 100%; display: block; }
   display: flex;
   flex-direction: column;
   min-width: 0;
-  transition: transform 160ms ease, border-color 160ms ease;
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), border-color 180ms ease, box-shadow 200ms ease;
 }
-.product-card:hover { transform: translateY(-2px); }
+.product-card:hover { transform: translateY(-3px); border-color: rgba(239, 30, 37, 0.65); box-shadow: 0 10px 24px rgba(0, 0, 0, 0.4); }
 
 .product-img-wrap {
   border-radius: 12px;
@@ -658,7 +714,9 @@ img { max-width: 100%; display: block; }
   width: 100%;
   aspect-ratio: 1 / 1;
   object-fit: cover;
+  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
 }
+.product-card:hover .product-img { transform: scale(1.03); }
 /* โหมดสินค้าหมดตรงภาพ 6: รูปขาวดำ 100% + ปุ่มแดงเข้มทึบตัวหนังสือแดงสด */
 .product-card.is-sold-out .product-img {
   filter: grayscale(100%) contrast(1.05) brightness(0.82);
@@ -698,15 +756,15 @@ img { max-width: 100%; display: block; }
   justify-content: center;
   gap: 7px;
   cursor: pointer;
-  transition: transform 130ms ease, filter 160ms ease;
+  transition: transform 130ms cubic-bezier(0.22, 1, 0.36, 1), filter 160ms ease, box-shadow 180ms ease;
 }
 .btn-buy {
   border: 1px solid rgba(239, 30, 37, 0.85);
   background: var(--red);
   color: #FFFFFF;
 }
-.btn-buy:hover { filter: brightness(1.08); }
-.btn-buy:active { transform: scale(0.97); }
+.btn-buy:hover { filter: brightness(1.08); box-shadow: 0 6px 18px rgba(239, 30, 37, 0.35); }
+.btn-buy:active { transform: scale(0.95); }
 
 .btn-sold-out, .btn-sold-out:disabled {
   border: 1px solid rgba(239, 30, 37, 0.25);
@@ -746,6 +804,8 @@ img { max-width: 100%; display: block; }
 
 .pill-filters { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
 .pill-filter {
+  position: relative;
+  overflow: hidden;
   padding: 7px 14px;
   border-radius: 999px;
   border: 1px solid var(--border);
@@ -753,7 +813,9 @@ img { max-width: 100%; display: block; }
   font-size: 0.84rem;
   font-weight: 600;
   cursor: pointer;
+  transition: transform 130ms, border-color 160ms, background-color 160ms;
 }
+.pill-filter:active { transform: scale(0.95); }
 .pill-filter.is-active { border-color: var(--red); color: var(--red); background: color-mix(in srgb, var(--red) 12%, transparent); }
 
 /* Stepper 5 ขั้นตอนหน้า /topup ตรงภาพ 10 */
@@ -769,10 +831,12 @@ img { max-width: 100%; display: block; }
   width: 34px; height: 34px; border-radius: 999px; background: var(--card-soft); border: 1px solid var(--border-soft);
   display: grid; place-items: center; font-weight: 800; font-size: 0.85rem; color: var(--text-muted);
 }
-.step-item.is-active .step-dot { background: var(--red); border-color: var(--red); color: #FFFFFF; }
+.step-item.is-active .step-dot { background: var(--red); border-color: var(--red); color: #FFFFFF; box-shadow: 0 0 14px rgba(239, 30, 37, 0.45); }
 .step-item.is-active { color: var(--red); font-weight: 700; }
 
 .pay-option {
+  position: relative;
+  overflow: hidden;
   width: 100%;
   border-radius: 16px;
   border: 1px solid var(--border-soft);
@@ -785,9 +849,13 @@ img { max-width: 100%; display: block; }
   gap: 8px;
   cursor: pointer;
   margin-top: 12px;
-  transition: border-color 160ms, transform 140ms;
+  transition: border-color 180ms ease, transform 150ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 200ms ease, background-color 180ms ease;
 }
-.pay-option:hover, .pay-option.is-selected { border-color: var(--purple); }
+.pay-option img { transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1); }
+.pay-option:hover { border-color: rgba(124, 58, 237, 0.55); transform: translateY(-2px); }
+.pay-option:active { transform: scale(0.98); }
+.pay-option.is-selected { border-color: var(--purple); box-shadow: 0 0 0 1px var(--purple), 0 8px 24px rgba(124, 58, 237, 0.22); }
+.pay-option.is-selected img { transform: scale(1.06); }
 .fee-pill {
   padding: 4px 12px;
   border-radius: 999px;
@@ -797,34 +865,32 @@ img { max-width: 100%; display: block; }
 .fee-pill.free { border: 1px solid #16A34A; color: #22C55E; }
 .fee-pill.warn { border: 1px solid #DC2626; color: #EF1E25; }
 
-.purple-outline-btn {
+.purple-outline-btn, .soft-outline-btn {
+  position: relative;
+  overflow: hidden;
   width: 100%;
   min-height: 46px;
   border-radius: 999px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: transform 130ms cubic-bezier(0.22, 1, 0.36, 1), background-color 160ms ease, box-shadow 180ms ease;
+}
+.purple-outline-btn {
   border: 1px solid var(--purple);
   background: color-mix(in srgb, var(--purple) 14%, transparent);
   color: var(--purple-soft);
-  font-weight: 700;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  cursor: pointer;
 }
+.purple-outline-btn:hover { background: color-mix(in srgb, var(--purple) 24%, transparent); box-shadow: 0 6px 18px rgba(124, 58, 237, 0.25); }
+.purple-outline-btn:active, .soft-outline-btn:active { transform: scale(0.96); }
 
 .soft-outline-btn {
-  width: 100%;
-  min-height: 46px;
-  border-radius: 999px;
   border: 1px solid var(--border-soft);
   background: var(--card-soft);
   color: var(--text-muted);
-  font-weight: 700;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  cursor: pointer;
 }
 
 .profile-banner {
@@ -841,12 +907,17 @@ img { max-width: 100%; display: block; }
   display: grid; place-items: center; font-size: 1.8rem; font-weight: 800;
 }
 .profile-row {
+  position: relative;
+  overflow: hidden;
   display: flex; align-items: center; justify-content: space-between; gap: 12px;
   padding: 14px; border-radius: 14px; border: 1px solid var(--border-soft); background: var(--card-soft);
   margin-top: 10px;
+  transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1), border-color 160ms ease;
 }
+.profile-row:hover { border-color: rgba(239, 30, 37, 0.45); transform: translateX(3px); }
+.profile-row:active { transform: scale(0.985); }
 
-/* Floating Action Stack วงกลมขอบม่วงมุมขวาล่าง ตรงภาพ 3, 6, 8, 9, 10, 11 เป๊ะ! */
+/* Floating Action Stack วงกลมขอบม่วงมุมขวาล่าง — พับเก็บได้ไม่บังนิ้วกดปุ่มอื่น */
 .fab-stack {
   position: fixed;
   right: 12px;
@@ -856,45 +927,52 @@ img { max-width: 100%; display: block; }
   flex-direction: column;
   align-items: center;
   gap: 8px;
+  pointer-events: none;
 }
+.fab-stack button, .fab-stack a { pointer-events: auto; }
 
 .fab-items {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 8px;
-  transition: opacity 180ms ease, transform 180ms ease;
+  transition: opacity 200ms ease, transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .fab-stack.is-collapsed .fab-items {
   opacity: 0;
-  transform: translateY(8px) scale(0.9);
+  transform: translateY(14px) scale(0.85);
   pointer-events: none;
+  visibility: hidden;
   height: 0;
   overflow: hidden;
 }
+.fab-stack.is-collapsed .fab-items * { pointer-events: none; }
 
 .fab-circle {
   position: relative;
+  overflow: hidden;
   width: 44px;
   height: 44px;
   border-radius: 999px;
   border: 1.5px solid var(--purple);
-  background: color-mix(in srgb, var(--card) 86%, transparent);
+  background: color-mix(in srgb, var(--card) 90%, transparent);
   backdrop-filter: blur(8px);
   color: var(--purple-soft);
   display: grid;
   place-items: center;
   cursor: pointer;
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
-  transition: transform 140ms ease, background-color 140ms ease;
+  transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1), background-color 160ms ease;
 }
-.fab-circle:hover { transform: scale(1.06); background: color-mix(in srgb, var(--purple) 20%, var(--card)); }
+.fab-circle:hover { transform: scale(1.08); background: color-mix(in srgb, var(--purple) 22%, var(--card)); }
+.fab-circle:active { transform: scale(0.92); }
 
 .fab-toggle-btn {
-  border-color: rgba(124, 58, 237, 0.35);
-  background: color-mix(in srgb, var(--card-soft) 92%, transparent);
+  border-color: rgba(124, 58, 237, 0.55);
+  background: color-mix(in srgb, var(--card-soft) 94%, transparent);
 }
+.fab-toggle-btn svg { transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1); }
 .fab-stack.is-collapsed .fab-toggle-btn svg { transform: rotate(180deg); }
 
 .fab-count {
@@ -967,6 +1045,8 @@ img { max-width: 100%; display: block; }
 }
 
 .drawer-item {
+  position: relative;
+  overflow: hidden;
   padding: 12px 20px;
   display: flex;
   align-items: center;
@@ -974,9 +1054,10 @@ img { max-width: 100%; display: block; }
   font-size: 0.94rem;
   font-weight: 600;
   color: var(--text-muted);
-  transition: background-color 140ms, color 140ms;
+  transition: background-color 140ms, color 140ms, transform 130ms;
 }
 .drawer-item:hover { background: var(--card-soft); color: var(--text); }
+.drawer-item:active { transform: scale(0.98); }
 .drawer-item.is-active { color: var(--red); }
 
 /* Product Modal */
@@ -992,10 +1073,10 @@ img { max-width: 100%; display: block; }
   border: 1px solid var(--border);
   background: var(--card);
   padding: 16px;
-  transform: translate(-50%, -46%) scale(0.96);
+  transform: translate(-50%, -46%) scale(0.94);
   opacity: 0;
   pointer-events: none;
-  transition: transform 180ms ease, opacity 180ms ease;
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease;
 }
 .modal-panel.is-open { transform: translate(-50%, -50%) scale(1); opacity: 1; pointer-events: auto; }
 
@@ -1034,7 +1115,7 @@ img { max-width: 100%; display: block; }
   color: var(--text);
   font-size: 0.86rem;
   font-weight: 700;
-  transition: transform 180ms, opacity 180ms;
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms;
 }
 .toast-box.is-show { transform: translate(-50%, 0); opacity: 1; }
 
@@ -1042,11 +1123,16 @@ img { max-width: 100%; display: block; }
   position: absolute;
   border-radius: 999px;
   transform: scale(0);
-  background: rgba(255, 255, 255, 0.3);
+  background: rgba(255, 255, 255, 0.28);
   pointer-events: none;
-  animation: fxRipple 480ms ease-out forwards;
+  z-index: 5;
+  animation: fxRipple 460ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
-@keyframes fxRipple { to { transform: scale(2.8); opacity: 0; } }
+html[data-theme="light"] .fx-ripple { background: rgba(239, 30, 37, 0.2); }
+@keyframes fxRipple {
+  from { transform: scale(0); opacity: 0.85; }
+  to { transform: scale(2.6); opacity: 0; }
+}
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
@@ -1054,6 +1140,7 @@ img { max-width: 100%; display: block; }
 </style>
 </head>
 <body>
+  <div id="route-progress" class="route-progress" aria-hidden="true"></div>
   <div class="ambient-layer" aria-hidden="true"></div>
 
   <!-- Top Navbar แบบกรอบลอยขอบมนตรงต้นแบบ -->
@@ -1316,14 +1403,14 @@ img { max-width: 100%; display: block; }
   </footer>
 
   <!-- Floating Action Stack วงกลมขอบม่วงมุมขวาล่าง ตรงภาพ 3, 6, 8, 9, 10, 11 -->
-  <div id="fab-stack" class="fab-stack" aria-label="เมนูลัดมุมขวาล่าง">
+  <div id="fab-stack" class="fab-stack is-collapsed" aria-label="เมนูลัดมุมขวาล่าง">
     <div class="fab-items">
       <button id="fab-top-btn" class="fab-circle" type="button" aria-label="ขึ้นบนสุด"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
       <a class="fab-circle" href="https://discord.gg/" target="_blank" rel="noopener noreferrer" aria-label="ติดต่อแอดมิน"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13a8 8 0 0 1 16 0"/><rect x="2" y="13" width="4" height="6" rx="2"/><rect x="18" y="13" width="4" height="6" rx="2"/></svg></a>
       <a class="fab-circle" href="#/custom-order" aria-label="แชทสั่งปั้น"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M4 4h11a3 3 0 0 1 3 3v5a3 3 0 0 1-3 3H9l-4 3v-3H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Zm16 5a2 2 0 0 1 2 2v7l-3-2h-6a2 2 0 0 1-2-2v-1h5a4 4 0 0 0 4-4Z"/></svg></a>
       <a class="fab-circle" href="#/shop" aria-label="ตะกร้าสินค้า"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2.5 3.5h2.5l2.4 11.2a1.5 1.5 0 0 0 1.5 1.2h9.2a1.5 1.5 0 0 0 1.4-1.1l1.7-6.8H6"/></svg><span class="fab-count" data-cart-count>0</span></a>
     </div>
-    <button id="fab-toggle" class="fab-circle fab-toggle-btn" type="button" aria-expanded="true" aria-label="พับหรือกางเมนูลัด">
+    <button id="fab-toggle" class="fab-circle fab-toggle-btn" type="button" aria-expanded="false" aria-label="พับหรือกางเมนูลัด">
       <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
     </button>
   </div>
@@ -1374,7 +1461,7 @@ img { max-width: 100%; display: block; }
   <script>
 (() => {
   const root = document.documentElement;
-  const STORAGE_KEY = 'fw_shop_ui_v2';
+  const STORAGE_KEY = 'fw_shop_ui_v3';
   const CART_KEY = 'fw_shop_cart_v1';
 
   const defaultPrefs = {
@@ -1382,7 +1469,7 @@ img { max-width: 100%; display: block; }
     font: 'prompt',
     fontSize: 16,
     lang: 'th',
-    fabCollapsed: false
+    fabCollapsed: true
   };
 
   function loadPrefs() {
@@ -1463,20 +1550,70 @@ img { max-width: 100%; display: block; }
   }
   updateCartBadge();
 
-  // เอฟเฟกต์ Ripple เวลากดปุ่ม
+  // แอนิเมชันการ์ดไล่โผล่ (Stagger) + Count-up ตัวเลขสถิติหน้า /home
+  function animatePageEntrance(scopeEl) {
+    const container = scopeEl || document.querySelector('main.page-main');
+    if (!container) return;
+
+    const cards = container.querySelectorAll(
+      '.hero-banner-link, .stat-card, .quick-banner, .cat-card, .product-card, .pay-option, .box-card, .profile-row'
+    );
+    cards.forEach((el, idx) => {
+      el.classList.remove('stagger-in');
+      el.style.setProperty('--stagger', String(Math.min(idx, 10)));
+      void el.offsetWidth;
+      el.classList.add('stagger-in');
+    });
+
+    const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!reduceMotion) {
+      container.querySelectorAll('.stat-num').forEach((numEl) => {
+        const raw = numEl.textContent.replace(/,/g, '').trim();
+        const target = Number(raw);
+        if (!Number.isFinite(target) || target <= 0) return;
+        const duration = 520;
+        const start = performance.now();
+        const tick = (now) => {
+          const t = Math.min(1, (now - start) / duration);
+          const eased = 1 - Math.pow(1 - t, 3);
+          numEl.textContent = Math.round(target * eased).toLocaleString('en-US');
+          if (t < 1) requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+      });
+    }
+  }
+  window.__FW_ANIMATE_PAGE = animatePageEntrance;
+  animatePageEntrance();
+
+  // เอฟเฟกต์ Ripple ตรงจุดที่นิ้วแตะเป๊ะ 100% (เช็ก positioned container เพื่อกันไม่ให้วงคลื่นไปโผล่อีกจุด)
+  const RIPPLE_SELECTOR = [
+    '.btn-buy', '.quick-banner', '.cat-card', '.pay-option',
+    '.purple-outline-btn', '.soft-outline-btn', '.nav-icon-btn',
+    '.nav-link', '.drawer-item', '.pop-row', '.circle-btn',
+    '.fab-circle', '.pill-filter', '.profile-row'
+  ].join(', ');
+
   document.addEventListener('pointerdown', (e) => {
-    const target = e.target.closest('.btn-buy, .nav-icon-btn, .fab-circle, .circle-btn');
+    if (e.button && e.button !== 0) return;
+    const target = e.target.closest(RIPPLE_SELECTOR);
     if (!target || target.disabled) return;
+    if (getComputedStyle(target).position === 'static') {
+      target.style.position = 'relative';
+    }
     const rect = target.getBoundingClientRect();
-    const size = Math.max(rect.width, rect.height) * 0.7;
+    if (rect.width <= 0 || rect.height <= 0) return;
+    const size = Math.max(rect.width, rect.height) * 0.72;
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
     const wave = document.createElement('span');
     wave.className = 'fx-ripple';
     wave.style.width = size + 'px';
     wave.style.height = size + 'px';
-    wave.style.left = (e.clientX - rect.left - size / 2) + 'px';
-    wave.style.top = (e.clientY - rect.top - size / 2) + 'px';
+    wave.style.left = (x - size / 2) + 'px';
+    wave.style.top = (y - size / 2) + 'px';
     target.appendChild(wave);
-    setTimeout(() => wave.remove(), 500);
+    setTimeout(() => wave.remove(), 480);
   });
 
   const backdrop = document.getElementById('ui-backdrop');
@@ -1623,6 +1760,14 @@ img { max-width: 100%; display: block; }
     showToast('เพิ่ม "' + activeProduct.name + '" ลงตะกร้าแล้ว');
   });
 
+  // เลือกการ์ดช่องทางเติมเงิน
+  document.querySelectorAll('.pay-option').forEach((opt) => {
+    opt.addEventListener('click', () => {
+      document.querySelectorAll('.pay-option').forEach((x) => x.classList.remove('is-selected'));
+      opt.classList.add('is-selected');
+    });
+  });
+
   // กรองสินค้าและหมวดหมู่สด
   const searchInput = document.getElementById('shop-search-input');
   const sortSelect = document.getElementById('shop-sort-select');
@@ -1678,6 +1823,9 @@ img { max-width: 100%; display: block; }
   const PAGES = payload.pages;
   const TITLES = payload.titles;
   const mainEl = document.querySelector("main.page-main");
+  const barEl = document.getElementById("route-progress");
+  let navTimer = null;
+  let currentTarget = "";
 
   function bindDynamicControls() {
     document.getElementById("toggle-filter-btn")?.addEventListener("click", () => {
@@ -1735,27 +1883,61 @@ img { max-width: 100%; display: block; }
     });
   }
 
-  function renderFromHash() {
+  function applyRoute(target, animate) {
+    clearTimeout(navTimer);
+    document.getElementById("nav-drawer")?.classList.remove("is-open");
+    document.getElementById("ui-backdrop")?.classList.remove("is-open");
+    document.getElementById("settings-modal")?.classList.remove("is-open");
+    document.getElementById("product-modal")?.classList.remove("is-open");
+
+    const commitSwap = () => {
+      currentTarget = target;
+      mainEl.classList.remove("is-leaving", "is-entering");
+      mainEl.innerHTML = PAGES[target];
+      document.title = TITLES[target] || "FISCHWATCH SHOP";
+      document.querySelectorAll(".nav-link, .drawer-item").forEach((a) => {
+        const href = (a.getAttribute("href") || "").replace(/^#/, "");
+        a.classList.toggle("is-active", href === target || (target.startsWith("/category/") && href === "/shop"));
+      });
+      window.scrollTo({ top: 0, behavior: "instant" });
+      void mainEl.offsetWidth;
+      mainEl.classList.add("is-entering");
+      bindDynamicControls();
+      if (typeof window.__FW_ANIMATE_PAGE === "function") {
+        window.__FW_ANIMATE_PAGE(mainEl);
+      }
+      if (barEl) {
+        barEl.classList.remove("is-running");
+        barEl.classList.add("is-done");
+        setTimeout(() => barEl.classList.remove("is-done"), 220);
+      }
+    };
+
+    if (!animate || !currentTarget) {
+      commitSwap();
+      return;
+    }
+    if (barEl) {
+      barEl.classList.remove("is-done");
+      barEl.classList.add("is-running");
+    }
+    mainEl.classList.remove("is-entering");
+    mainEl.classList.add("is-leaving");
+    navTimer = setTimeout(commitSwap, 115);
+  }
+
+  function renderFromHash(animate) {
     let raw = (window.location.hash || "#/home").replace(/^#/, "").split("?")[0];
     while (raw.length > 1 && raw.endsWith("/")) raw = raw.slice(0, -1);
     const target = PAGES[raw] ? raw : "/home";
-    mainEl.innerHTML = PAGES[target];
-    document.title = TITLES[target] || "FISCHWATCH SHOP";
-    document.querySelectorAll(".nav-link, .drawer-item").forEach((a) => {
-      const href = (a.getAttribute("href") || "").replace(/^#/, "");
-      a.classList.toggle("is-active", href === target || (target.startsWith("/category/") && href === "/shop"));
-    });
-    document.getElementById("nav-drawer")?.classList.remove("is-open");
-    document.getElementById("ui-backdrop")?.classList.remove("is-open");
-    bindDynamicControls();
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    applyRoute(target, animate);
   }
 
   document.addEventListener("submit", (e) => {
     if (e.target.closest(".search-toolbar")) e.preventDefault();
   });
-  window.addEventListener("hashchange", renderFromHash);
-  renderFromHash();
+  window.addEventListener("hashchange", () => renderFromHash(true));
+  renderFromHash(false);
 })();
 </script>
 </body>
